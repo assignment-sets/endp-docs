@@ -1,11 +1,21 @@
 ---
 import Base from "./Base.astro";
 import { groups, href, base } from "../links";
-const { title, intro, section = "Docs" } = Astro.props;
+const { title, intro, section = "Docs", noindex = false } = Astro.props;
 const links = groups[section] || groups.Docs;
+const breadcrumb = [
+  ["Home", new URL(base, Astro.site).toString()],
+  [title, new URL(Astro.url.pathname, Astro.site).toString()],
+];
 ---
 
-<Base title={title} description={intro}>
+<Base
+  title={title}
+  description={intro}
+  ogType="article"
+  noindex={noindex}
+  breadcrumb={breadcrumb}
+>
   <div class="wrap article">
     <aside>
       <details>

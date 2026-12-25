@@ -3,7 +3,7 @@ import Article from '../layouts/Article.astro';
 import { base } from '../links';
 ---
 
-<Article section="Project" title="404 · Page not found" intro="This link may be out of date. Try one of these routes back to endp-docs.">
+<Article section="Project" title="404 · Page not found" intro="This link may be out of date. Try one of these routes back to endp-docs." noindex={true}>
   <svg viewBox="0 0 520 90" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 10H120L155 45H224M0 45H155M0 80H120L155 45M295 45H505" stroke-dasharray="6 4"/><path d="M240 26L278 64M278 26L240 64" stroke="var(--red)" stroke-width="9"/><rect x="495" y="35" width="20" height="20" fill="currentColor"/></svg>
   <ul>
     <li><a href={base}>Home</a></li>

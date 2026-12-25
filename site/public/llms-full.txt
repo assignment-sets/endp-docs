@@ -1,0 +1,440 @@
+# endp-docs
+
+> Standalone CLI (`endp-docs` / `endp`) that queries OpenAPI JSON specs and extracts self-contained endpoint contracts with recursively resolved schemas. Built for developers and AI coding agents, with token-dense compact DSL, Markdown, and JSON output formats.
+
+Documentation site: https://assignment-sets.github.io/endp-docs/
+npm package: https://www.npmjs.com/package/endp-docs
+GitHub repository: https://github.com/assignment-sets/endp-docs
+Sample OpenAPI spec: https://assignment-sets.github.io/endp-docs/example.openapi.json
+
+---
+
+## Package Metadata
+
+- **Name:** `endp-docs`
+- **Version:** `1.0.2`
+- **CLI binaries:** `endp-docs`, `endp` (interchangeable, both execute `./dist/bin.js`)
+- **Module format:** ESM (`"type": "module"`)
+- **Requirements:** Node.js and npm (Node.js 24 is recommended in the quick start guide)
+- **Runtime dependencies:** `commander` (`^15.0.0`), `cosmiconfig` (`^10.0.0`)
+- **License:** MIT
+- **Author / Maintainer:** Gourab Mondal (`hellogrb`, https://github.com/assignment-sets)
+- **Repository:** https://github.com/assignment-sets/endp-docs
+- **Issues:** https://github.com/assignment-sets/endp-docs/issues
+- **Keywords:** `openapi`, `swagger`, `cli`, `ai-agents`, `rest-api`, `schemas`, `endpoint`, `contract-fetcher`, `llm-context`
+
+---
+
+## Overview & Why `endp-docs`?
+
+When pair-programming with AI coding agents (Cursor, Claude Code, Antigravity, Aider) to build frontend UIs against an existing backend, giving the agent proper endpoint context is painful:
+
+1. **The Context Dumping Problem:** Dumping large portions of the backend repository (controllers, services, request/response DTOs, error handlers) into the AI agent's context window wastes thousands of tokens, increases costs, and pollutes context.
+2. **The Manual Swagger UI Copy-Paste:** Opening Swagger UI in the browser, finding the endpoint, and manually copy-pasting the request payload, response shapes, and error status codes one by one is slow and error-prone.
+
+`endp-docs` solves this by allowing a developer or AI agent to run a single terminal command. It fetches the raw OpenAPI specification JSON directly from the configured URL, locates the target operation, recursively resolves all transitive `$ref` schemas (DTOs, nested objects, enums, error models), and prints a self-contained contract.
+
+---
+
+## How It Works
+
+### 1. Find the operation
+
+After configuring a raw OpenAPI JSON URL, search for the operation and use its method and path to select it:
+
+```bash
+endp search login
+endp get POST /api/v1/auth/login --format compact
+```
+
+Each command fetches the latest document from the configured URL. The `POST` in this command selects a definition—it never submits a login request.
+
+### 2. Follow the schema references
+
+An operation might point to `LoginRequest` for the request body and `AuthResponse` for the response. If that response references a separate `User` type (and `User` references `Profile`), `endp-docs` collects those definitions too.
+
+- The resolver tracks schema names it has already visited, so circular references will not loop forever.
+- It looks in `components.schemas` and `definitions` inside the same document.
+- External schema files are not fetched and must be bundled first.
+
+### 3. Choose the output
+
+Select Compact (`-f compact`, also aliased as `dsl` and `min`) to mark required fields with `!` and group errors that share a schema, Markdown (`-f markdown`) for tables and review docs, or omit `--format` for JSON.
+
+---
+
+## Installation & Quick Start
+
+### Requirements
+
+All you need is Node.js and npm. Node.js 24 is recommended.
+
+### Run once without installing
+
+Try `endp-docs` against the public sample OpenAPI document without submitting a request or creating a project configuration:
+
+```bash
+npx endp-docs get POST /api/v1/auth/login -f compact --spec https://assignment-sets.github.io/endp-docs/example.openapi.json
+```
+
+With `pnpm`:
+
+```bash
+pnpm dlx endp-docs get POST /api/v1/auth/login -f compact
+```
+
+### Global install (recommended)
+
+Install globally once to use the shorter `endp` alias anywhere:
+
+```bash
+# Using npm
+npm install -g endp-docs
+
+# Using pnpm
+pnpm add -g endp-docs
+
+# Using bun
+bun add -g endp-docs
+```
+
+Then run commands directly:
+
+```bash
+endp get POST /api/v1/auth/login --format compact
+```
+
+### Connect your own API
+
+From your project directory, replace the URL below with your raw OpenAPI JSON address. This writes `.endpointdocsrc.json`, replacing any previous settings in that file:
+
+```bash
+endp init --spec http://localhost:8080/v3/api-docs
+```
+
+List available operations and copy a method and path from the result:
+
+```bash
+endp list
+```
+
+Fetch the self-contained contract for an endpoint:
+
+```bash
+endp get POST /api/v1/auth/login -f compact
+```
+
+Search endpoints across paths, summaries, descriptions, operation IDs, and tags:
+
+```bash
+endp search user
+```
+
+View endpoint documentation in Markdown format:
+
+```bash
+endp get POST /api/v1/auth/login --format markdown
+```
+
+---
+
+## CLI Reference
+
+The `endp` and `endp-docs` commands are interchangeable. Run either with `--help` (or `<command> --help`) to inspect available commands and flags.
+
+### `endp init`
+
+Saves the raw OpenAPI JSON URL in `.endpointdocsrc.json` in the current working directory. Omit `--spec` to enter the URL interactively. Running `init` again overwrites the file.
+
+```bash
+endp init --spec http://localhost:8080/v3/api-docs
+```
+
+Pass `--spec` or `-s` to any query command (`list`, `search`, `get`) to override the project configuration for a single run.
+
+### `endp list`
+
+Lists available endpoints with their methods, paths, summaries, and tags.
+
+```bash
+endp list [--tag <TAG>] [--format text|json]
+endp list --tag user-controller
+```
+
+- `--tag`, `-t`: Exact, case-insensitive tag match.
+- `--format`, `-f`: Output format (`text` or `json`). Pass `-f json` to return a JSON array instead of plain text.
+- `--spec`, `-s`: Override the configured OpenAPI JSON URL for this run.
+
+### `endp search <QUERY>`
+
+Searches endpoints by matching part of a method, path, summary, description, operation ID, or tag, ignoring case. Quote multiword queries.
+
+```bash
+endp search <QUERY> [--format text|json]
+endp search "sign in" -f json
+```
+
+- `--format`, `-f`: Same `text` and `json` formats as `list`.
+- `--spec`, `-s`: Override the configured OpenAPI JSON URL for this run.
+
+### `endp get <METHOD> <PATH>`
+
+Fetches an operation definition and recursively resolves its referenced schemas. Pass the method and path exactly as they appear in the spec, keeping path variables such as `{id}` in place.
+
+```bash
+endp get GET '/api/v1/users/{id}' --format compact
+endp get POST /api/v1/bookings --format markdown
+endp get GET /api/v1/users --spec http://localhost:8080/v3/api-docs
+```
+
+- `--format`, `-f`: Choose `json` (default), `markdown`, or `compact`. The aliases `dsl` and `min` also select `compact`.
+- `--spec`, `-s`: Override the configured OpenAPI JSON URL for this run.
+
+### Exit Codes
+
+Queries write results to standard output (`stdout`) and diagnostics to standard error (`stderr`).
+
+| Code | Meaning |
+| :--- | :--- |
+| `0` | Success (an empty `search` result is successful) |
+| `1` | Missing operation from `get` |
+| `2` | Fetch, parsing, or file write error |
+| `3` | Missing spec URL |
+
+---
+
+## Output Formats
+
+`endp-docs` provides three output formats for the same resolved endpoint contract:
+
+| Format Flag | Target Audience | Characteristics |
+| :--- | :--- | :--- |
+| `--format compact` (aliases: `dsl`, `min`) | AI coding agents | Custom token-dense DSL. Saves >60% tokens compared to JSON while retaining 100% of types, required fields, examples, and error schemas. |
+| `--format markdown` | Humans & IDE previews | Rich Markdown tables with inline DTO property breakdowns, examples, grouped error status codes, and collapsible raw schemas. |
+| `--format json` (default) | Machine / programmatic | Resolved JSON object containing the path, method, operation definition, and filtered `components.schemas` definitions. |
+
+### Compact (`-f compact`, `-f dsl`, `-f min`)
+
+Short type declarations show the request and response structure. A trailing `!` marks a required field. Responses sharing the same error schema are consolidated so the definition appears once.
+
+```bash
+endp get POST /api/v1/auth/login -f compact
+```
+
+#### Example Compact Login Output (from `README.md`)
+
+Running `endp get POST /api/v1/auth/login --format compact`:
+
+```text
+POST /api/v1/auth/login [auth-controller] [auth: bearerAuth (http bearer JWT)]
+
+REQ (application/json): LoginRequest
+
+LoginRequest {
+  email: string!
+  password: string!
+}
+
+RESP 200 (OK) [*/*]: AuthResponse
+
+AuthResponse {
+  token: string
+  email: string
+  role: string
+}
+
+ERRORS [400 Bad Request, 403 Forbidden, 404 Not Found, 409 Conflict]: ApiErrorResponse
+
+ApiErrorResponse {
+  timestamp: string (eg: "2026-08-07T14:24:41")
+  status: int32 (eg: 404)
+  error: string (eg: "Not Found")
+  message: string (eg: "Train with ID 123 not found")
+}
+```
+
+Status codes `400`, `403`, `404`, and `409` sharing `ApiErrorResponse` are grouped without duplicating the schema, while required fields (`!`) and security schemes (`bearerAuth`) are clearly marked.
+
+### Markdown (`-f markdown`)
+
+Save field tables, examples, and grouped error responses to a Markdown file for preview or pull request review:
+
+```bash
+endp get POST /api/v1/auth/login -f markdown > login.md
+```
+
+### JSON (`-f json` or omitted)
+
+Omit `--format` for JSON. The output includes the path, method, operation definition, and components. Read `components.schemas` for the referenced schema definitions:
+
+```bash
+endp get POST /api/v1/auth/login > login.json
+```
+
+---
+
+## Configuration
+
+### Finding the raw OpenAPI JSON URL
+
+Open your API's documentation and look for the OpenAPI JSON download link. The URL must return a JSON object containing `paths`.
+
+- A Swagger UI page returns HTML, which will not work.
+- A YAML OpenAPI document must be converted to JSON first.
+- Keep referenced schemas in the same document; `endp-docs` does not fetch external `$ref` files.
+
+### Project default (`.endpointdocsrc.json`)
+
+From the project directory, run `endp init` for an interactive prompt or pass `--spec`:
+
+```bash
+endp init --spec http://localhost:8080/v3/api-docs
+```
+
+This creates or overwrites `.endpointdocsrc.json` in the current directory:
+
+```json
+{
+  "specUrl": "http://localhost:8080/v3/api-docs"
+}
+```
+
+The URL is stored as plain text—keep credentials out of it, and check the file for private URLs before committing it.
+
+### Per-command override
+
+`--spec` (or `-s`) takes priority over `.endpointdocsrc.json` so you can query another server without changing the saved default:
+
+```bash
+endp list --spec http://localhost:8081/v3/api-docs
+```
+
+If a fetch fails, verify that the URL is reachable from your terminal and serves JSON without a browser session. The CLI has no flag to supply custom authorization headers.
+
+---
+
+## AI Agent Workflow & Skill
+
+The repository includes a reusable skill at https://github.com/assignment-sets/endp-docs/tree/main/skills/openapi-contract-fetcher with search patterns, compact DSL syntax guidance, and frontend code-generation workflow examples.
+
+### Execution Modes
+
+1. **Targeted task (specific endpoint known):** Immediately fetch the contract with `endp get <METHOD> <PATH> -f compact` (adding `--spec <URL>` if `.endpointdocsrc.json` is not initialized).
+2. **Exploratory task (broad feature or module):** Use `endp search <QUERY>` or `endp list --tag <TAG>` to discover matching routes, then fetch each target contract with `endp get ... -f compact`.
+3. **Project initialization (multi-turn work):** Run `endp init --spec <URL>` once so subsequent commands omit `--spec`.
+
+### Sample Agent Instruction
+
+```text
+Run endp get POST /api/v1/auth/login -f compact.
+Build a sign-in form using the existing API client.
+Validate fields marked ! and handle the documented errors.
+Flag any behavior the contract leaves unspecified.
+```
+
+If an agent cannot run terminal commands, paste the contract output into the conversation and ask it to follow that contract.
+
+### Reading Compact DSL Tokens & Type Mapping
+
+- `!` after a type marks a **required** field (generate required TypeScript properties and form validation rules).
+- No `!` marks an **optional** field (`field?: type`).
+- `enum("A" | "B")` lists allowed enum values (generate string union types and select/radio UI controls).
+- `array<Type>` represents a list; referenced schemas are expanded as standalone blocks below.
+- `ERRORS [400 ..., 403 ..., 404 ...]: ErrorDTO` consolidates status codes sharing the same error payload schema.
+- `[auth: ...]` indicates security requirements (e.g., Bearer JWT authorization headers).
+
+Primitive type mappings:
+- `int32` / `int64` / `integer` / `number` -> `number`
+- `string` / `date-time` -> `string`
+- `boolean` -> `boolean`
+
+Always handle declared error status codes and extract error messages from the declared error schema (for example, `error.response?.data?.message`).
+
+Review any private schema names, descriptions, and example values before sharing CLI output with a model provider.
+
+---
+
+## Public Sample API Examples
+
+The docs use a public OpenAPI 3.0.3 sample specification hosted at:
+
+https://assignment-sets.github.io/endp-docs/example.openapi.json
+
+It defines two operations (`title: "endp-docs sample API"`, `version: "1.0.0"`):
+
+1. **`POST /api/v1/auth/login`** (`auth-controller`, operationId: `login`, summary: `"Sign in with email"`):
+   - Request body (`application/json`, required): `LoginRequest` (`email: string!`, `password: string!`).
+   - `200 OK`: `AuthResponse` (`token: string!`, `user: User!`), where `User` (`id: string!`, `name: string!`, `profile: Profile`) references `Profile` (`bio: string`, `website: string`).
+   - `400 Bad Request` and `401 Unauthorized`: both reference `ApiErrorResponse` (`status: int32`, `message: string!`).
+2. **`GET /api/v1/users/{id}`** (`user-controller`, operationId: `getUser`, summary: `"Get a user by ID"`):
+   - Security: `bearerAuth` (`http` `bearer` `JWT`).
+   - Path parameter: `id` (`string`, required).
+   - `200 OK`: `User` (including nested `Profile`).
+   - `404 Not Found`: `ApiErrorResponse`.
+
+### Inspect the login contract without local config
+
+```bash
+npx endp-docs get POST /api/v1/auth/login -f compact --spec https://assignment-sets.github.io/endp-docs/example.openapi.json
+```
+
+### Filter routes by tag
+
+```bash
+npx endp-docs list --tag user-controller --spec https://assignment-sets.github.io/endp-docs/example.openapi.json
+```
+
+### Look up a parameterized route
+
+Keep the `{id}` placeholder in the path—no real user ID or access token is required because the CLI reads the route definition:
+
+```bash
+npx endp-docs get GET '/api/v1/users/{id}' -f compact --spec https://assignment-sets.github.io/endp-docs/example.openapi.json
+```
+
+The output includes `User` and the nested `Profile` schema while excluding unrelated schemas such as `LoginRequest` and `AuthResponse`.
+
+---
+
+## About
+
+`endp-docs` is a command-line tool for developers and coding agents who need to understand one API operation at a time. To wire up a feature like a login form, you need to know which fields are required, what comes back on success, and where the server puts error messages. Even when an OpenAPI document spreads those details across a path and several shared schemas, `endp get` brings the operation and its related types into one terminal view—in Markdown for review, Compact DSL for coding agents, or JSON for scripts.
+
+Maintained by Gourab Mondal (`hellogrb`, https://github.com/assignment-sets) under the MIT License. Source code is available at https://github.com/assignment-sets/endp-docs.
+
+---
+
+## Contact
+
+Questions, bug reports, and feature ideas go through GitHub so other developers can find answers too:
+
+- **Browse existing issues:** https://github.com/assignment-sets/endp-docs/issues
+- **Open a bug report:** https://github.com/assignment-sets/endp-docs/issues/new (include `endp-docs` and Node.js versions, the exact command run, expected output, and a small sample of the OpenAPI JSON if relevant)
+- **Request a feature:** https://github.com/assignment-sets/endp-docs/issues/new?title=Feature%20request%3A%20
+- **Maintainer profile:** https://github.com/assignment-sets
+
+Issues are public—remove tokens, private URLs, and personal data before posting.
+
+---
+
+## Privacy
+
+- **Documentation website:** Examples use bundled sample data. The site has no analytics scripts, advertising cookies, or accounts. Copy buttons write the selected command to your clipboard when activated. GitHub Pages hosts the site and logs visitor IP addresses for security (see GitHub Pages data collection and the GitHub Privacy Statement).
+- **Running the CLI:** `endp init` saves the specification URL in `.endpointdocsrc.json` in your working directory; inspect this file for private URLs before committing it. `get`, `list`, and `search` connect directly from your terminal to that URL (the target server may log the request), process the JSON document locally, and print results to your terminal.
+- **Sharing output:** Contracts and error examples can contain internal paths, URLs, and example values. Review output before sending it to a coding agent or posting it in a public issue.
+
+---
+
+## License
+
+MIT License
+
+Copyright (c) 2026 hellogrb
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+View the license on GitHub: https://github.com/assignment-sets/endp-docs/blob/main/LICENSE

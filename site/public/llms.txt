@@ -1,0 +1,36 @@
+# endp-docs
+
+> Standalone CLI (`endp-docs` / `endp`) that queries OpenAPI JSON specs and extracts self-contained endpoint contracts with recursively resolved schemas. Built for developers and AI coding agents, with token-dense compact DSL, Markdown, and JSON output formats.
+
+The live documentation site is hosted at https://assignment-sets.github.io/endp-docs/. Install globally with `npm install -g endp-docs` (or `pnpm add -g endp-docs` / `bun add -g endp-docs`), or run on demand with `npx endp-docs`. For single-shot ingestion of the complete documentation, CLI reference, examples, configuration, agent workflow, and MIT license, read [llms-full.txt](https://assignment-sets.github.io/endp-docs/llms-full.txt).
+
+## Product
+
+- [Home](https://assignment-sets.github.io/endp-docs/): Overview of `endp-docs`, its Find/Resolve/Extract workflow, interactive sample preview, and installation commands.
+- [How It Works](https://assignment-sets.github.io/endp-docs/how-it-works/): Explains how operations are located, how transitive `$ref` schemas are resolved with cycle protection in `components.schemas` and `definitions`, and how output modes are formatted.
+- [Output Formats](https://assignment-sets.github.io/endp-docs/formats/): Compares Compact DSL (for AI coding agents), Markdown (for human review and PRs), and JSON (default, for scripts and automation).
+- [AI Agents](https://assignment-sets.github.io/endp-docs/agents/): Guide for pairing `endp-docs` with coding agents, sample prompt patterns, and link to the reusable `openapi-contract-fetcher` skill.
+- [Examples](https://assignment-sets.github.io/endp-docs/examples/): Walkthroughs using the public two-endpoint sample API (`POST /api/v1/auth/login` and `GET /api/v1/users/{id}`) without local configuration.
+
+## Documentation
+
+- [Quick Start](https://assignment-sets.github.io/endp-docs/quick-start/): Step-by-step setup to test against the sample OpenAPI spec, install the `endp` alias globally, initialize a project config, and extract a contract.
+- [CLI Reference](https://assignment-sets.github.io/endp-docs/cli/): Reference for `init`, `list`, `search`, and `get`, flags (`--spec`/`-s`, `--tag`/`-t`, `--format`/`-f`), format aliases (`dsl`, `min`), and exit codes (`0`, `1`, `2`, `3`).
+- [Configuration](https://assignment-sets.github.io/endp-docs/configuration/): Details on `.endpointdocsrc.json`, raw OpenAPI JSON requirements, per-command `--spec` overrides, and current limitations (no external `$ref` or custom auth headers).
+
+## Machine-Readable Resources
+
+- [Full Documentation (llms-full.txt)](https://assignment-sets.github.io/endp-docs/llms-full.txt): Self-contained Markdown compilation of all site pages, README, package metadata, CLI reference, examples, agent skill guidance, privacy notes, and MIT license.
+- [Sample OpenAPI Spec](https://assignment-sets.github.io/endp-docs/example.openapi.json): Public OpenAPI 3.0.3 JSON document used by the docs and interactive examples (`POST /api/v1/auth/login`, `GET /api/v1/users/{id}`).
+- [Sitemap Index](https://assignment-sets.github.io/endp-docs/sitemap-index.xml): XML sitemap index for the documentation site.
+- [Sitemap](https://assignment-sets.github.io/endp-docs/sitemap.xml): XML sitemap listing site URLs.
+
+## Optional
+
+- [About](https://assignment-sets.github.io/endp-docs/about/): Project background, purpose, and maintainer details (Gourab Mondal / `hellogrb`).
+- [Contact](https://assignment-sets.github.io/endp-docs/contact/): How to browse issues, report bugs, and request features on GitHub.
+- [Privacy](https://assignment-sets.github.io/endp-docs/privacy/): Website data handling (GitHub Pages logging, no analytics or cookies), local CLI behavior, and guidance on reviewing contract output before sharing.
+- [License](https://assignment-sets.github.io/endp-docs/license/): MIT License text for `endp-docs`.
+- [npm Package](https://www.npmjs.com/package/endp-docs): Official `endp-docs` package listing on npm.
+- [GitHub Repository](https://github.com/assignment-sets/endp-docs): Source code, issue tracker, and releases on GitHub.
+- [Agent Skill: openapi-contract-fetcher](https://github.com/assignment-sets/endp-docs/tree/main/skills/openapi-contract-fetcher): Reusable skill instructions, compact DSL syntax notes, and frontend code-generation workflow patterns for AI coding agents.
