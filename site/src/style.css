@@ -701,3 +701,38 @@ article > .copybox pre,
     font-size: 10vw;
   }
 }
+
+.wordmark {
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark span {
+    position: relative;
+  }
+  .wordmark.waiting span {
+    visibility: hidden;
+  }
+  .wordmark.typing span {
+    animation: type-letter 110ms steps(1) calc(var(--index) * 110ms) backwards;
+  }
+  .wordmark.typing span::after {
+    content: "";
+    position: absolute;
+    top: 0.23em;
+    left: 0.05em;
+    height: 0.72em;
+    width: 0.032em;
+    background: var(--red);
+    visibility: visible;
+    opacity: 0;
+    animation: type-caret 110ms steps(1) calc(var(--index) * 110ms);
+  }
+  @keyframes type-letter {
+    from { visibility: hidden; }
+    to { visibility: visible; }
+  }
+  @keyframes type-caret {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+}

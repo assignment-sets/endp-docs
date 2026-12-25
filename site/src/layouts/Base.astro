@@ -68,7 +68,7 @@ const features = [
               <div class="panel island" id={"panel" + i} inert>
                 <div>
                   {items.map(([text, path]) => (
-                    <a href={href(path)} aria-current={current(path)}>
+                    <a href={href(path)} {...(path.startsWith("https://github.com/") && { target: "_blank", rel: "noopener noreferrer" })} aria-current={current(path)}>
                       {text}
                     </a>
                   ))}
@@ -80,12 +80,12 @@ const features = [
               </div>
             </div>
           ))}
-          <a class="mobile" href={repo}>
+          <a class="mobile" href={repo} target="_blank" rel="noopener noreferrer">
             GitHub ↗
           </a>
         </div>
         <div class="actions island">
-          <a href={repo} class="git">
+          <a href={repo} target="_blank" rel="noopener noreferrer" class="git">
             <svg
               width="19"
               height="19"
@@ -129,23 +129,25 @@ const features = [
               <br />
               and coding agents.
             </p>
-            <a href={repo}>GitHub ↗</a> <a href={npm}>npm ↗</a>
+            <a href={repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a> <a href={npm}>npm ↗</a>
           </div>
           {Object.entries(groups).map(([name, items]) => (
             <div>
               <strong>{name}</strong>
               {items.map(([text, path]) => (
-                <a href={href(path)}>{text}</a>
+                <a href={href(path)} {...(path.startsWith("https://github.com/") && { target: "_blank", rel: "noopener noreferrer" })}>{text}</a>
               ))}
             </div>
           ))}
         </div>
         <div class="big" aria-hidden="true">
-          endp-docs
+          <span class="wordmark">{"endp-docs".split("").map((letter, i) => (
+            <span style={`--index:${i}`}>{letter}</span>
+          ))}</span>
           <img width="40" height="40" src={base + "logo.svg"} alt="" />
         </div>
         <div class="credit">
-          <a href="https://github.com/assignment-sets">
+          <a href="https://github.com/assignment-sets" target="_blank" rel="noopener noreferrer">
             © 2026 Gourab Mondal ↗
           </a>
           <a href="#top">Back to top ↑</a>

@@ -117,3 +117,17 @@ document.addEventListener("astro:page-load", () => {
     };
   });
 });
+
+document.addEventListener("astro:page-load", () => {
+  const wordmark = document.querySelector(".wordmark");
+  if (!wordmark || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  wordmark.classList.add("waiting");
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < 0.3) return;
+    wordmark.classList.replace("waiting", "typing");
+    observer.disconnect();
+  }, { threshold: 0.3 });
+  observer.observe(wordmark);
+  document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
+});
