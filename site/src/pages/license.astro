@@ -1,0 +1,10 @@
+---
+import Article from '../layouts/Article.astro';
+import license from '../../../LICENSE?raw';
+const [title, intro, ...terms] = license.trim().split(/\r?\n\r?\n/);
+---
+
+<Article section="Project" title={title} intro={intro}>
+  {terms.map((term) => <p>{term}</p>)}
+  <p><a href="https://github.com/assignment-sets/endp-docs/blob/main/LICENSE">View the license on GitHub</a></p>
+</Article>

@@ -1,0 +1,207 @@
+---
+const routes = [
+  ['GET', '/api/v1/users'],
+  ['POST', '/api/v1/auth/login'],
+  ['GET', '/api/v1/users/{id}'],
+  ['GET', '/api/v1/bookings'],
+];
+const corners = [[43, 164], [277, 39], [580, 201], [346, 326]];
+const stack = [18, 12, 6, 0];
+---
+<svg
+  data-contract-art
+  viewBox="0 0 640 640"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  fill="none"
+  stroke="#252824"
+  stroke-linejoin="round"
+>
+  <defs>
+    <linearGradient id="paper-face" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fffefa" />
+      <stop offset="1" stop-color="#efeee7" />
+    </linearGradient>
+    <linearGradient id="slice-face" x1="0" y1="1" x2="0.6" y2="0">
+      <stop stop-color="#ff542b" />
+      <stop offset=".52" stop-color="#fa421a" />
+      <stop offset="1" stop-color="#c82a0b" />
+    </linearGradient>
+    <pattern id="paper-dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".7" fill="#272924" stroke="none" />
+    </pattern>
+    <pattern id="engraving" width="3" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M0 0V4" stroke-width="1.3" />
+    </pattern>
+    <filter id="paper-blur" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="13" />
+    </filter>
+    <path id="paper-shape" d="M277 39 580 201 346 326 43 164Z" />
+    <g id="paper-layer">
+      <path d="M43 164v6l303 162v-6Z" fill="#e9e7df" />
+      <path d="M346 326v6l234-125v-6Z" fill="#cbc9c0" />
+      <path d="M346 326v6l234-125v-6Z" fill="url(#engraving)" />
+      <use href="#paper-shape" fill="url(#paper-face)" />
+    </g>
+    <g id="paper-stack">
+      {stack.map(offset => <use href="#paper-layer" y={offset} />)}
+      <use href="#paper-shape" fill="url(#paper-dots)" opacity=".16" stroke="none" />
+    </g>
+    <path id="register" d="M-6 0H6M0 -6V6" />
+    <g id="holes" fill="#252824" stroke="none">
+      {[25, 80, 135, 190, 245].map(y => <circle cx="12" cy={y} r="4" />)}
+    </g>
+  </defs>
+
+  <!-- Project the same registration marks through all three levels. -->
+  <g stroke-width="1" opacity=".55">
+    {corners.map(([x, y]) => (
+      <g transform={`translate(${x} ${y})`}>
+        <path d="M0 -22V286" stroke-dasharray="2 5" />
+        <use href="#register" y="-22" />
+        <use href="#register" y="286" />
+      </g>
+    ))}
+    <g stroke-dasharray="3 5">
+      <path d="M15 149 378 343M245 22 614 219M12 181 309 22M314 343 612 184" />
+      <path d="M14 435 346 612 613 470M314 629 346 612 378 629" />
+    </g>
+  </g>
+  <use href="#paper-shape" y="278" fill="#49442d" stroke="none" opacity=".23" filter="url(#paper-blur)" />
+
+  <g class="base">
+    <g transform="translate(0 242)">
+      <use href="#paper-stack" />
+      <!-- Local coordinates on the paper, shared by every printed face. -->
+      <g transform="matrix(.866 .463 -.866 .463 277 39)">
+        <use href="#holes" />
+        <path d="M25 0V270M25 153H350M25 225H350" opacity=".55" />
+        <g stroke-width="1.5">
+          <path d="M45 85V206H73M45 173H73M168 173H184V206H203M184 173H203" />
+          <rect x="73" y="160" width="95" height="26" />
+          <rect x="73" y="193" width="95" height="26" />
+          <rect x="203" y="160" width="127" height="26" />
+          <rect x="203" y="193" width="127" height="26" />
+        </g>
+        <g class="print" font-size="14">
+          <text x="80" y="178">request</text>
+          <text x="80" y="211">response</text>
+          <text x="210" y="178">LoginRequest</text>
+          <text x="210" y="211">AuthResponse</text>
+          <text x="39" y="254" font-weight="700">components.schemas</text>
+          <text x="288" y="254">{'{ }'}</text>
+        </g>
+      </g>
+      <use href="#paper-shape" fill="#392311" stroke="none" transform="translate(80 6) scale(.8 .79)" opacity=".22" filter="url(#paper-blur)" />
+    </g>
+  </g>
+  <g class="selected">
+    <g transform="translate(31 127)">
+      <path d="M43 164v8l303 162v-8Z" fill="#ca310e" />
+      <path d="M346 326v8l234-125v-8Z" fill="#a42810" />
+      <use href="#paper-shape" fill="url(#slice-face)" stroke-width="1.5" />
+      <use href="#paper-shape" fill="url(#paper-dots)" opacity=".25" stroke="none" />
+      <g transform="matrix(.866 .463 -.866 .463 277 39)">
+        <use href="#holes" />
+        <path d="M25 0V270M25 153H350M25 224H350" stroke-width="1.5" />
+        <g class="print" font-weight="700">
+          <text x="38" y="202" font-size="28" textLength="296" lengthAdjust="spacingAndGlyphs">POST /api/v1/auth/login</text>
+          <text x="39" y="253" font-size="15">application/json</text>
+        </g>
+        <path d="M277 245H333M322 234l11 11-11 11" stroke-width="3" />
+      </g>
+    </g>
+  </g>
+
+  <g class="cover">
+    <use href="#paper-stack" />
+    <g transform="matrix(.866 .463 -.866 .463 277 39)">
+      <use href="#holes" />
+      <path d="M25 0V270M25 99H350M25 226H350" stroke-width="1.5" />
+      <text class="print title" x="37" y="75" font-size="68" font-weight="700" letter-spacing="-4" textLength="225" lengthAdjust="spacingAndGlyphs">OpenAPI</text>
+      <g transform="translate(283 27)" stroke-width="2">
+        <path d="M0 0H48V48H0Z M0 0 48 48M0 48 48 0M24 0V48M0 24H48" />
+        <circle cx="24" cy="24" r="17" />
+      </g>
+      {routes.map(([method, path], index) => (
+        <g transform={`translate(0 ${99 + index * 32})`}>
+          {index === 1 && <rect x="25" width="325" height="32" fill="#ff542b" />}
+          <path d="M25 0H350M96 0V32" />
+          <g class="print" font-size="17">
+            <text x="39" y="22" font-weight="700">{method}</text>
+            <text x="108" y="22">{path}</text>
+          </g>
+          <circle cx="328" cy="16" r="5" fill={index === 1 ? '#252824' : 'none'} stroke-width="1.5" />
+        </g>
+      ))}
+      <path d="M39 243H174M39 252H128" stroke-width="3" />
+      <rect x="258" y="236" width="77" height="24" fill="url(#engraving)" />
+    </g>
+  </g>
+
+  <g stroke-dasharray="2 5" opacity=".65">
+    <path d="M346 330V604M43 171V449M580 208V473" />
+  </g>
+</svg>
+
+<style>
+  svg[data-contract-art] {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    overflow: visible;
+    pointer-events: all;
+  }
+  .print {
+    stroke: none;
+    fill: #20221f;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  .title {
+    font-family: "Instrument Sans Variable", Arial, sans-serif;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cover, .selected, .base {
+      transition: transform 650ms cubic-bezier(.22, 1, .36, 1);
+    }
+    .cover {
+      transform: translate(var(--drift-x, 0px), var(--drift-y, 0px));
+    }
+    .selected {
+      transform: translateX(var(--pull, 0px));
+    }
+    .base {
+      transform: translateY(var(--drop, 0px));
+    }
+    .cover > *, .selected > g {
+      animation: paper-float 6s ease-in-out infinite;
+    }
+    .selected > g {
+      animation-delay: -2s;
+    }
+    @keyframes paper-float {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -7px; }
+    }
+  }
+</style>
+<script>
+  document.addEventListener("astro:page-load",()=>{
+  const art = document.querySelector<SVGSVGElement>('[data-contract-art]');
+  if (art && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    art.addEventListener('pointermove', event => {
+      const bounds = art.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - .5;
+      const y = (event.clientY - bounds.top) / bounds.height - .5;
+      art.style.setProperty('--drift-x', `${x * 14}px`);
+      art.style.setProperty('--drift-y', `${y * 12 - 7}px`);
+      art.style.setProperty('--pull', `${x * 16 + 10}px`);
+      art.style.setProperty('--drop', '5px');
+    });
+    art.addEventListener('pointerleave', () => {
+      for (const name of ['--drift-x', '--drift-y', '--pull', '--drop']) art.style.removeProperty(name);
+    });
+  }
+  });
+</script>

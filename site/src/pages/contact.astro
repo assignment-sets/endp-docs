@@ -1,0 +1,16 @@
+---
+import Article from '../layouts/Article.astro';
+import { repo } from '../links';
+---
+
+<Article section="Project" title="Contact" intro="Questions, bug reports and feature ideas go through GitHub so other developers can find the answers too.">
+  <h2>Ask a question</h2>
+  <p><a href={repo + '/issues'}>Browse existing issues</a> for the command or error you’re seeing. If someone has reported it, add any details that could help reproduce it.</p>
+
+  <h2>Report a bug</h2>
+  <p><a href={repo + '/issues/new'}>Open an issue</a> with the endp-docs and Node.js versions, the command you ran, and what you expected to see. A small sample of the OpenAPI JSON is especially helpful for formatting or schema issues.</p>
+  <p>Issues are public. Remove tokens, private URLs and personal data before posting.</p>
+
+  <h2>Suggest a change</h2>
+  <p>Share a <a href={repo + '/issues/new?title=Feature%20request%3A%20'}>feature request</a> with an example of the command or output you’d like. You can also <a href="https://github.com/assignment-sets">visit the maintainer’s GitHub profile</a>.</p>
+</Article>

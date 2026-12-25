@@ -1,0 +1,134 @@
+---
+import Base from "../layouts/Base.astro";
+import HeroArt from "../components/HeroArt.astro";
+import Demo from "../components/Demo.astro";
+import { base } from "../links";
+const intro =
+  "Extract a single endpoint from your OpenAPI spec, with request bodies, responses and nested schemas ready for you or your coding agent.";
+---
+
+<Base
+  title="OpenAPI endpoint contracts for developers and AI agents"
+  description={intro}
+>
+  <section class="hero wrap">
+    <div class="pitch">
+      <div class="label">OpenAPI command line tool</div>
+      <h1>
+        One endpoint.
+        <br />
+        <em>All its context.</em>
+      </h1>
+      <p>{intro}</p>
+      <div class="install">
+        <pre>npm install -g endp-docs</pre>
+      </div>
+      <div class="ctas">
+        <a class="btn" href={base + "quick-start/"}>
+          Get started <span>→</span>
+        </a>
+        <a class="line" href="#demo">
+          Explore examples ↓
+        </a>
+      </div>
+    </div>
+    <div class="art">
+      <HeroArt />
+    </div>
+  </section>
+  <section class="wrap how">
+    <div class="overline">
+      01 / How it works <a href={base + "how-it-works/"}>Read the guide ↗</a>
+    </div>
+    <h2>
+      From a full spec to <br />
+      one focused contract.
+    </h2>
+    <div class="steps">
+      {[
+        [
+          "Find",
+          "Search by path, tag or summary to find the operation you need.",
+          "endp search auth",
+        ],
+        [
+          "Resolve",
+          "Follow nested $ref links to collect the schemas that describe that operation.",
+          "endp get POST /api/v1/auth/login",
+        ],
+        [
+          "Extract",
+          "Get compact text for agents, Markdown for reading or JSON for scripts.",
+          "-f compact",
+        ],
+      ].map(([title, body, cmd], i) => (
+        <div>
+          <svg viewBox="0 0 300 84" aria-hidden="true">
+            {[0, 1, 2].map((j) => (
+              <path
+                d={
+                  [
+                    "M0 12 H85 L115 42 H300",
+                    "M0 42 H300",
+                    "M0 72 H85 L115 42 H300",
+                  ][j]
+                }
+                stroke={j === i ? "#e94722" : "#cccac5"}
+                fill="none"
+                stroke-width="1.6"
+              />
+            ))}
+            <rect
+              x={55 + i * 64}
+              y={i ? 35 : 5}
+              width="14"
+              height="14"
+              fill="#e94722"
+            />
+          </svg>
+          <h3>{title}</h3>
+          <p>{body}</p>
+          <code>{cmd}</code>
+        </div>
+      ))}
+    </div>
+  </section>
+  <section class="dark" id="demo">
+    <div class="wrap">
+      <div class="overline">
+        02 / Interactive example
+        <a href={base + "formats/"}>Compare formats ↗</a>
+      </div>
+      <h2>See what comes back.</h2>
+      <p>
+        Choose an endpoint and a format to inspect the output from our sample
+        API.
+      </p>
+      <Demo />
+    </div>
+  </section>
+  <section class="wrap agents">
+    <div class="overline">
+      03 / AI agents<a href={base + "agents/"}>Agent guide ↗</a>
+    </div>
+    <div class="split">
+      <h2>
+        Give your agent <em>the right fields.</em>
+      </h2>
+      <div>
+        <p>
+          Building a login form? Give your coding agent the request fields,
+          success response and error shapes in one command. Keep unrelated
+          routes out of the conversation.
+        </p>
+        <pre>endp get POST /api/v1/auth/login -f compact</pre>
+      </div>
+    </div>
+  </section>
+  <section class="closing">
+    <h2>Try endp-docs.</h2>
+    <div class="install">
+      <pre>npm install -g endp-docs</pre>
+    </div>
+  </section>
+</Base>

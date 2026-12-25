@@ -1,0 +1,188 @@
+---
+import { readFileSync } from 'node:fs';
+import { resolveEndpoint } from '../../../src/core/resolveEndpoint';
+import { toCompactFormatter, toJsonFormatter, toMarkdownFormatter } from '../../../src/core/formatters';
+
+const sample = JSON.parse(readFileSync('public/example.openapi.json', 'utf8'));
+const specURL = new URL(`${import.meta.env.BASE_URL}example.openapi.json`, Astro.site);
+const formats = {
+  Compact: toCompactFormatter,
+  Markdown: toMarkdownFormatter,
+  JSON: toJsonFormatter
+};
+const samples = [
+  { name: 'Login', method: 'POST', path: '/api/v1/auth/login' },
+  { name: 'User', method: 'GET', path: '/api/v1/users/{id}' }
+].map(({ name, method, path }) => {
+  const endpoint = resolveEndpoint(sample, method, path);
+  if (!endpoint) throw new Error(`Missing ${method} ${path} in the public example`);
+  const route = path.includes('{') ? `'${path}'` : path;
+  return {
+    name,
+    method,
+    path,
+    outputs: Object.entries(formats).map(([format, render]) => ({
+      format,
+      command: `npx endp-docs get ${method} ${route} -f ${format.toLowerCase()} --spec ${specURL}`,
+      text: render(endpoint)
+    }))
+  };
+});
+---
+<div class="demo">
+  <div class="routes" role="group" aria-label="Sample endpoint">
+    {samples.map(({ name, method, path }, index) => (
+      <label>
+        <input type="radio" name="endpoint" value={name} checked={index === 0} />
+        <strong>{method}</strong> {path}
+      </label>
+    ))}
+  </div>
+  <div class="selector" role="group" aria-label="Output format">
+    {Object.keys(formats).map((name, index) => (
+      <label>
+        <input type="radio" name="format" value={name} checked={index === 0} />
+        {name}
+      </label>
+    ))}
+  </div>
+  {samples.map(({ name, outputs }) => outputs.map(({ format, command, text }) => (
+    <div class="sample" data-format={format} data-endpoint={name}>
+      <div class="command">
+        <pre><code>{command}</code></pre>
+      </div>
+      <pre class="output" data-no-copy tabindex="0" aria-label={`${name} ${format} output`}><code>{text.split('\n').map((line, i) => <span class:list={{ accent: /^(POST |GET |PARAM |REQ |RESP |ERR|#)/.test(line), comment: line.startsWith('//') }}>{i ? '\n' : ''}{line}</span>)}</code></pre>
+      <div class="stats">
+        <span>{text.split('\n').length} lines</span>
+        <span>{text.length.toLocaleString('en-US')} characters</span>
+      </div>
+    </div>
+  )))}
+</div>
+
+<style>
+  .demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    --gutter: clamp(1rem, 3vw, 2.25rem);
+    --line: 1px solid #ffffff24;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 1.5rem;
+    border: var(--line);
+    overflow: hidden;
+    min-width: 0;
+    font: 400 clamp(.77rem, 1vw, .91rem)/1.65 var(--mono);
+  }
+  .routes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: var(--gutter) var(--gutter) .3rem;
+  }
+  .routes label {
+    padding: .68rem .95rem;
+    border-radius: .6rem;
+    border: var(--line);
+    position: relative;
+    transition: background-color .2s, border-color .2s;
+    font-size: clamp(.72rem, 1vw, .88rem);
+    overflow-wrap: anywhere;
+  }
+  .routes strong { color: #ff9e82; }
+  .routes label:hover { background-color: #ffffff0a; }
+  .routes label:has(:checked) { border-color: #ff9e82; background-color: #ff9e8212; }
+  .selector {
+    display: flex;
+    border-bottom: var(--line);
+    padding-inline: var(--gutter);
+    gap: clamp(1rem, 3vw, 2.5rem);
+  }
+  .selector label {
+    position: relative;
+    cursor: pointer;
+    color: #c2bdb4;
+    padding-block: 1.1rem;
+    transition: color .2s;
+    font: 600 clamp(.82rem, 1.2vw, 1rem)/1.4 var(--body);
+  }
+  .demo input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .selector label::after {
+    content: '';
+    height: 3px;
+    background: #ff886b;
+    position: absolute;
+    inset: auto 0 -1px;
+    transform: scaleX(0);
+    transition: transform .24s;
+  }
+  .selector label:is(:hover, :has(:checked)) { color: white; }
+  .demo label:has(:focus-visible) { outline: 2px solid #ff886b; outline-offset: -2px; }
+  .selector label:has(:checked)::after { transform: scaleX(1); }
+  .sample {
+    display: grid;
+    grid-area: 3 / 1;
+    grid-template-rows: 1fr auto auto;
+    visibility: hidden;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo:has([value="Compact"]:checked) [data-format="Compact"],
+  .demo:has([value="Markdown"]:checked) [data-format="Markdown"],
+  .demo:has([value="JSON"]:checked) [data-format="JSON"] {
+    visibility: visible;
+    animation: reveal .24s ease-out;
+  }
+  .demo:has([value="Login"]:checked) [data-endpoint="User"],
+  .demo:has([value="User"]:checked) [data-endpoint="Login"] {
+    visibility: hidden;
+    animation: none;
+  }
+  @keyframes reveal { from { opacity: .45; } to { opacity: 1; } }
+  .demo pre, .demo code {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+  }
+  .command {
+    border-bottom: var(--line);
+    background: #ffffff08;
+    padding: 1.2rem var(--gutter);
+    color: #f7d6a9;
+  }
+  .command pre { overflow: auto; padding-right: 3.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .command :global(.copybox button) { top: 0; right: 0; }
+  .demo pre.output {
+    box-sizing: border-box;
+    padding: 1.5rem var(--gutter);
+    height: clamp(20rem, 49vh, 32rem);
+    overflow: auto;
+    scrollbar-color: #88847d transparent;
+    white-space: pre;
+    outline-offset: -3px;
+  }
+  .accent { color: #ff9e82; }
+  .comment, .stats { color: #bbb8b1; }
+  .stats {
+    padding: .85rem var(--gutter);
+    display: flex;
+    justify-content: space-between;
+    border-top: var(--line);
+    font-size: .76rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .demo .sample[data-format] { animation: none !important; }
+    .selector label::after { transition: none; }
+  }
+</style>

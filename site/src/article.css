@@ -1,0 +1,195 @@
+.wrap.article {
+  display: grid;
+  grid-template-columns: 16% minmax(0, 1fr) 16%;
+  align-items: start;
+  gap: 6%;
+  padding-block: 160px clamp(90px, 12vw, 180px);
+}
+
+.article :is(aside, .toc) {
+  position: sticky;
+  top: 112px;
+  padding-top: 0.6rem;
+  max-height: calc(100dvh - 140px);
+  overflow: auto;
+  font-size: 0.95rem;
+}
+
+.article summary,
+.article .toc strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 400 0.78rem/1.5 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding-block: 0.6rem 1rem;
+}
+
+.article summary {
+  list-style: none;
+  cursor: pointer;
+}
+.article summary::-webkit-details-marker {
+  display: none;
+}
+.article summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform 0.25s;
+}
+.article details[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.article :is(aside, .toc) a {
+  display: block;
+  padding: 0.65rem 0 0.65rem 1rem;
+  color: #605e57;
+  border-left: 2px solid var(--border);
+  line-height: 1.35;
+  transition:
+    color 0.22s,
+    border-color 0.22s,
+    padding-left 0.22s;
+}
+.article .toc a {
+  font-size: 0.89rem;
+}
+.article :is(aside, .toc) a:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--ink);
+  border-color: var(--red);
+  padding-left: 1.25rem;
+}
+.article aside a[aria-current] {
+  font-weight: 650;
+}
+
+.article article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.06rem, 1.26vw, 1.16rem);
+}
+.article article > * + * {
+  margin-top: 1.25rem;
+}
+.article article h1 {
+  font-size: clamp(2.6rem, 5vw, 4.65rem);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.article .intro {
+  font-size: clamp(1.2rem, 1.65vw, 1.5rem);
+  line-height: 1.48;
+  color: #52524b;
+  padding-bottom: 2.25rem;
+  margin-bottom: 2.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.article article h2 {
+  font-size: clamp(1.85rem, 2.6vw, 2.55rem);
+  line-height: 1.12;
+  margin-top: 3.75rem;
+}
+.article .intro + h2 {
+  margin-top: 0;
+}
+.article article h3 {
+  font-size: 1.45rem;
+  margin-top: 2.5rem;
+}
+.article article :is(p, li) {
+  line-height: 1.7;
+}
+.article article :is(ol, ul) {
+  padding-left: 1.3em;
+}
+.article article li + li {
+  margin-top: 0.65rem;
+}
+.article article li::marker {
+  color: var(--red);
+}
+.article article a {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-underline-offset: 0.19em;
+  transition:
+    color 0.22s,
+    text-underline-offset 0.22s;
+}
+.article article a:hover {
+  color: #ae3516;
+  text-underline-offset: 0.3em;
+}
+.article article :not(pre) > code {
+  background: #eae9e2;
+  padding: 0.1em 0.28em;
+  border-radius: 4px;
+  font: 400 0.85em/1.5 var(--mono);
+  letter-spacing: normal;
+}
+.article article pre {
+  max-width: 100%;
+}
+.article article > .copybox {
+  margin-block: 1.25rem;
+}
+
+@media (max-width: 1100px) {
+  .wrap.article {
+    grid-template-columns: 21% minmax(0, 1fr);
+  }
+  .article .toc {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .wrap.article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+    padding-top: 112px;
+    max-width: 680px;
+  }
+  .article aside {
+    position: static;
+    max-height: none;
+    padding: 0;
+    border-block: 1px solid var(--border);
+  }
+  .article summary {
+    padding: 1rem 0.2rem;
+  }
+  .article aside a {
+    padding-block: 0.8rem;
+  }
+  .article aside a:last-child {
+    margin-bottom: 1rem;
+  }
+  .article article h2 {
+    margin-top: 3rem;
+  }
+  .article .intro {
+    margin-bottom: 1.8rem;
+    padding-bottom: 1.8rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .article details {
+    interpolate-size: allow-keywords;
+  }
+  .article details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.3s ease,
+      content-visibility 0.3s allow-discrete;
+  }
+  .article details[open]::details-content {
+    height: auto;
+  }
+}

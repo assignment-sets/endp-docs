@@ -1,0 +1,21 @@
+---
+import Demo from "../components/Demo.astro"
+import Article from '../layouts/Article.astro';
+import { base } from '../links';
+---
+<Article title="Output formats" section="Product" intro="Use the same endpoint for a coding prompt, a review document or a script. Change one flag to choose the output.">
+  <Demo />
+  <h2>Compact for coding agents</h2>
+  <p>Short type declarations show the request and response structure. A trailing <code>!</code> marks a required field. Responses with a shared error schema appear together so the agent only reads the definition once.</p>
+  <pre><code>endp get POST /api/v1/auth/login -f compact</code></pre>
+  <p>In the sample, <code>user: User!</code> means the response must include a user. Follow the <code>User</code> declaration to see which fields it contains.</p>
+
+  <h2>Markdown for review</h2>
+  <p>Save field tables, examples and grouped error responses to a file. Open it in a Markdown preview or attach it to a pull request.</p>
+  <pre><code>{'endp get POST /api/v1/auth/login -f markdown > login.md'}</code></pre>
+
+  <h2>JSON for scripts</h2>
+  <p>Omit the flag for JSON. The output contains the path, method, operation definition and components. Read <code>components.schemas</code> for the referenced schema definitions.</p>
+  <pre><code>{'endp get POST /api/v1/auth/login > login.json'}</code></pre>
+  <p>These commands use your <a href={base + 'configuration/'}>configured spec</a>. To compare the results without setting one up, <a href={base + 'examples/'}>open the sample contract</a>.</p>
+</Article>

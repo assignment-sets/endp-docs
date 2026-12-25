@@ -1,0 +1,26 @@
+---
+import Article from '../layouts/Article.astro';
+import { base } from '../links';
+---
+<Article title="CLI reference" intro="The endp and endp-docs commands are interchangeable. Run either with --help to see the available commands.">
+  <h2>init</h2>
+  <p>Save the raw OpenAPI JSON URL in <code>.endpointdocsrc.json</code>. Omit the URL to enter it interactively. Running this again overwrites the file.</p>
+  <pre><code>endp init --spec http://localhost:8080/v3/api-docs</code></pre>
+  <p>Pass <code>--spec</code> or <code>-s</code> to any query below to override the <a href={base + 'configuration/'}>project configuration</a> for one run.</p>
+
+  <h2>list</h2>
+  <p>Show methods, paths, summaries and tags. Use <code>--tag</code> or <code>-t</code> for an exact, case-insensitive tag match. Add <code>-f json</code> to return a JSON array instead of plain text.</p>
+  <pre><code>endp list --tag user-controller</code></pre>
+
+  <h2>search</h2>
+  <p>Match part of a method, path, summary, description, operation ID or tag, ignoring case. Quote multiword queries. Search supports the same text and JSON formats as list.</p>
+  <pre><code>endp search "sign in" -f json</code></pre>
+
+  <h2>get</h2>
+  <p>Select a method and the path exactly as it appears in the spec. Keep path variables such as <code>{'{id}'}</code> in place.</p>
+  <pre><code>{"endp get GET '/api/v1/users/{id}' --format compact"}</code></pre>
+  <p>Use <code>--format</code> or <code>-f</code> to choose <a href={base + 'formats/'}>JSON, Markdown or Compact</a>. JSON is the default. The aliases <code>dsl</code> and <code>min</code> also select Compact.</p>
+
+  <h2>Exit codes</h2>
+  <p>Queries write results to standard output and diagnostics to standard error. An empty search is successful. A missing operation from <code>get</code> returns <code>1</code>. Fetch, parsing and file write errors return <code>2</code>. A missing spec URL returns <code>3</code>.</p>
+</Article>

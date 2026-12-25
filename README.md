@@ -5,6 +5,8 @@
 [![npm version](https://img.shields.io/npm/v/endp-docs.svg)](https://www.npmjs.com/package/endp-docs)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+[Website](https://assignment-sets.github.io/endp-docs/) · [Quick start](https://assignment-sets.github.io/endp-docs/quick-start/) · [Examples](https://assignment-sets.github.io/endp-docs/examples/)
+
 ---
 
 ## 💡 Why `endp-docs`?

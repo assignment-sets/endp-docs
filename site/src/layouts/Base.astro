@@ -1,0 +1,157 @@
+---
+import "@fontsource-variable/bricolage-grotesque/index.css";
+import "@fontsource-variable/instrument-sans/index.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import { ClientRouter } from "astro:transitions";
+import { base, repo, npm, groups, href } from "../links";
+import "../style.css";
+import "../article.css";
+const { title, description } = Astro.props;
+const pageTitle = title + " — endp-docs";
+const current = (path) =>
+  Astro.url.pathname === href(path) ? "page" : undefined;
+const features = [
+  ["Explore a real contract", "examples/"],
+  ["Run your first command", "quick-start/"],
+  ["Meet the project", "about/"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" href={base + "logo.svg"} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta
+      property="og:image"
+      content={new URL(base + "preview.png", Astro.site)}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: "endp-docs",
+        applicationCategory: "DeveloperApplication",
+        operatingSystem: "Cross-platform",
+        url: new URL(base, Astro.site),
+        codeRepository: repo,
+        license: repo + "/blob/main/LICENSE",
+      })}
+    />
+    <ClientRouter />
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <nav class="wrap" aria-label="Main">
+        <a class="logo island" href={base}>
+          <img width="36" height="36" src={base + "logo.svg"} alt="" />
+          endp-docs
+        </a>
+        <div class="navigation island" id="menus">
+          {Object.entries(groups).map(([name, items], i) => (
+            <div class="group">
+              <button aria-expanded="false" aria-controls={"panel" + i}>
+                {name}
+                <i></i>
+              </button>
+              <div class="panel island" id={"panel" + i} inert>
+                <div>
+                  {items.map(([text, path]) => (
+                    <a href={href(path)} aria-current={current(path)}>
+                      {text}
+                    </a>
+                  ))}
+                </div>
+                <a class="feature" href={href(features[i][1])}>
+                  <img src={base + "logo.svg"} width="58" height="58" alt="" />
+                  {features[i][0]} →
+                </a>
+              </div>
+            </div>
+          ))}
+          <a class="mobile" href={repo}>
+            GitHub ↗
+          </a>
+        </div>
+        <div class="actions island">
+          <a href={repo} class="git">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.49c-2.23.49-2.69-1.07-2.69-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82A7.65 7.65 0 018 3.73c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.88 3.75-3.66 3.95.29.25.54.74.54 1.5v2.69c0 .21.15.46.55.38A8 8 0 008 0Z" />
+            </svg>
+            GitHub
+          </a>
+          <a class="btn" href={base + "quick-start/"}>
+            Get started <span>↗</span>
+          </a>
+          <button
+            class="mobile"
+            id="toggle"
+            aria-controls="menus"
+            aria-expanded="false"
+            aria-label="Menu"
+          >
+            <b></b>
+            <b></b>
+          </button>
+        </div>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="footlinks">
+          <div>
+            <a class="logo" href={base}>
+              <img width="36" height="36" src={base + "logo.svg"} alt="" />
+              endp-docs
+            </a>
+            <p>
+              OpenAPI contracts for developers
+              <br />
+              and coding agents.
+            </p>
+            <a href={repo}>GitHub ↗</a> <a href={npm}>npm ↗</a>
+          </div>
+          {Object.entries(groups).map(([name, items]) => (
+            <div>
+              <strong>{name}</strong>
+              {items.map(([text, path]) => (
+                <a href={href(path)}>{text}</a>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div class="big" aria-hidden="true">
+          endp-docs
+          <img width="40" height="40" src={base + "logo.svg"} alt="" />
+        </div>
+        <div class="credit">
+          <a href="https://github.com/assignment-sets">
+            © 2026 Gourab Mondal ↗
+          </a>
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </footer>
+    <script src="../ui.js"></script>
+  </body>
+</html>

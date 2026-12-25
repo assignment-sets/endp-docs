@@ -1,0 +1,21 @@
+---
+import Article from '../layouts/Article.astro';
+const base = import.meta.env.BASE_URL;
+---
+<Article title="Configuration" section="Docs" intro="Save a spec URL once in your project. Switch servers for a single command whenever you need to compare environments.">
+  <h2>Find the raw JSON</h2>
+  <p>Open your API’s documentation and look for the OpenAPI JSON download link. The URL should return an object containing <code>paths</code>. A Swagger UI page returns HTML, and a YAML document needs converting to JSON first.</p>
+  <p>Try the <a href={`${base}example.openapi.json`}>sample spec</a> to see the expected structure. Keep referenced schemas in the same document. The CLI does not fetch external references.</p>
+
+  <h2>Set the project default</h2>
+  <p>From the project directory, run <code>endp init</code> for an interactive prompt or give the URL directly. Replace this example with your server’s address.</p>
+  <pre><code>endp init --spec http://localhost:8080/v3/api-docs</code></pre>
+  <p>This writes <code>.endpointdocsrc.json</code> in the current directory, replacing any existing file of that name. The URL is saved as plain text, so keep credentials out of it.</p>
+  <pre><code>{JSON.stringify({ specUrl: 'http://localhost:8080/v3/api-docs' }, null, 2)}</code></pre>
+
+  <h2>Override one command</h2>
+  <p>The <code>--spec</code> flag takes priority over saved settings. For example, list the routes on a second server without changing the project default.</p>
+  <pre><code>endp list --spec http://localhost:8081/v3/api-docs</code></pre>
+  <p>If a fetch fails, check that the URL is reachable from your terminal and serves JSON without a browser session. The CLI has no flag to supply custom authorization headers.</p>
+  <p>See the <a href={`${base}cli/`}>CLI reference</a> for flags and exit codes.</p>
+</Article>

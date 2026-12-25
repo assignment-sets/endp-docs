@@ -1,0 +1,19 @@
+---
+import Article from '../layouts/Article.astro';
+import Demo from '../components/Demo.astro';
+import { base } from '../links';
+const sample = new URL(base + 'example.openapi.json', Astro.site);
+---
+<Article title="Examples" intro="Explore a small API with two operations. Compare the user profile included in the login response with the one returned by a user lookup.">
+  <h2>Inspect a contract</h2>
+  <p>Choose a route and switch formats to see how the CLI prints the same operation. Each command reads our <a href={sample}>public sample spec</a> and runs without a local project configuration.</p>
+  <Demo />
+  <h2>Find a route by tag</h2>
+  <p>Filter the list to <code>user-controller</code>. There’s one matching route, and its path contains a variable.</p>
+  <pre><code>{`npx endp-docs list --tag user-controller --spec ${sample}`}</code></pre>
+  <h2>Look up the user schema</h2>
+  <p>Keep the placeholder in the path. The CLI reads the description of the route, so there’s no need for a real user ID or access token.</p>
+  <pre><code>{`npx endp-docs get GET '/api/v1/users/{id}' -f compact --spec ${sample}`}</code></pre>
+  <p>Notice that the response still includes the nested <code>Profile</code> schema. The login request and token response disappear because this operation doesn’t reference them.</p>
+  <p><a href={base + 'quick-start/'}>Try this with your own API</a></p>
+</Article>

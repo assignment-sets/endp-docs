@@ -1,0 +1,25 @@
+---
+import Article from '../layouts/Article.astro';
+import { base, npm } from '../links';
+const sample = new URL(base + 'example.openapi.json', Astro.site);
+---
+<Article title="Quick start" intro="Read a login contract in your terminal. All you need is Node.js and npm. We recommend Node.js 24.">
+  <h2>Run it once</h2>
+  <p>Try <a href={npm}>endp-docs</a> against our <a href={sample}>sample OpenAPI document</a>. The command reads the login definition without submitting a login request or writing a project configuration.</p>
+  <pre><code>{`npx endp-docs get POST /api/v1/auth/login -f compact --spec ${sample}`}</code></pre>
+  <p>Look for <code>LoginRequest</code>. The exclamation marks tell you that email and password are required. Below the response, you’ll find the fields on the nested user profile and the error body for both 400 and 401.</p>
+
+  <h2>Install the shortcut</h2>
+  <p>For daily use, install the package globally to run commands with the shorter <code>endp</code> alias.</p>
+  <pre><code>npm install -g endp-docs</code></pre>
+  <p>Prefer another package manager? Use <code>pnpm add -g endp-docs</code> or <code>bun add -g endp-docs</code>.</p>
+
+  <h2>Connect your own API</h2>
+  <p>From your project directory, replace the URL below with the address of your raw OpenAPI JSON. The command writes the URL to <code>.endpointdocsrc.json</code>, replacing any previous settings in that file.</p>
+  <pre><code>endp init --spec http://localhost:8080/v3/api-docs</code></pre>
+  <p>List available operations and copy a method and path from the result.</p>
+  <pre><code>endp list</code></pre>
+  <p>Substitute your method and path in this command to get the request, responses and referenced schemas.</p>
+  <pre><code>endp get POST /api/v1/auth/login -f compact</code></pre>
+  <p>Next, <a href={base + 'examples/'}>compare all three output formats</a> or browse the <a href={base + 'cli/'}>CLI reference</a>.</p>
+</Article>

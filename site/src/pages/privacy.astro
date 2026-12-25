@@ -1,0 +1,16 @@
+---
+import Article from '../layouts/Article.astro';
+---
+
+<Article section="Project" title="Privacy" intro="The website shows sample contracts. When you run the CLI, your terminal connects directly to the server that hosts your OpenAPI document.">
+  <h2>Visiting this website</h2>
+  <p>The examples use bundled data. This site has no analytics scripts, advertising cookies or accounts. Copy buttons write the selected command to your clipboard when you activate them.</p>
+  <p>GitHub Pages hosts this site. GitHub logs and stores visitor IP addresses for security, including visits from people who are signed out. See <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">GitHub Pages data collection</a> and the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</p>
+
+  <h2>Running the CLI</h2>
+  <p><code>endp init</code> saves the specification URL in <code>.endpointdocsrc.json</code> in your working directory. Check this file for private URLs before committing it. For a single command, you can supply the URL with <code>--spec</code>.</p>
+  <p><code>get</code>, <code>list</code> and <code>search</code> fetch the JSON document from that URL. The server may log the request. The CLI processes the document locally and prints the result to your terminal.</p>
+
+  <h2>Sharing output</h2>
+  <p>Contracts and errors can contain internal paths, URLs and example values. Review the output before sending it to a coding agent or posting it in a public issue.</p>
+</Article>

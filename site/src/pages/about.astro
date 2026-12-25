@@ -1,0 +1,16 @@
+---
+import Article from '../layouts/Article.astro';
+import { base, repo } from '../links';
+---
+
+<Article section="Project" title="About endp-docs" intro="A command-line tool for developers and coding agents who need to understand one API operation at a time.">
+  <h2>What a login form needs</h2>
+  <p>To wire up a login form, you need a few answers. Which fields are required? What comes back on success? Where does the server put an error message?</p>
+  <p>An OpenAPI document may spread those answers across a path and several shared schemas. With <code>endp get</code>, you can bring the operation and its related types into one terminal view.</p>
+
+  <h2>One contract, several readers</h2>
+  <p>Read the result as Markdown during a review, pass a compact version to a coding agent, or pipe JSON into a script. <a href={base + 'examples/'}>Compare the formats</a> using the same endpoint.</p>
+
+  <h2>Open source</h2>
+  <p><a href="https://github.com/assignment-sets">Gourab Mondal</a> maintains endp-docs under the <a href={base + 'license/'}>MIT license</a>. You can <a href={repo}>explore the source on GitHub</a> or <a href={base + 'contact/'}>suggest a change</a>.</p>
+</Article>

@@ -1,0 +1,23 @@
+---
+import Article from '../layouts/Article.astro';
+import { base, repo } from '../links';
+---
+<Article title="AI agents" section="Product" intro="Give a coding agent the request fields, response types and error shapes it needs for a specific task.">
+  <h2>Find the right operation</h2>
+  <p>After <a href={base + 'quick-start/'}>setting up the CLI</a>, let your agent search the project’s spec. For a sign-in form, start with the operation name.</p>
+  <pre><code>endp search login</code></pre>
+  <p>When the result includes <code>POST /api/v1/auth/login</code>, use that exact method and path to fetch the contract.</p>
+  <pre><code>endp get POST /api/v1/auth/login -f compact</code></pre>
+
+  <h2>Ask for the form</h2>
+  <p>If your agent can run terminal commands, try this instruction. Otherwise, paste the <a href={base + 'examples/'}>sample output</a> into the conversation and ask it to use that contract.</p>
+  <pre><code>{`Run endp get POST /api/v1/auth/login -f compact.
+Build a sign-in form using the existing API client.
+Validate fields marked ! and handle the documented errors.
+Flag any behavior the contract leaves unspecified.`}</code></pre>
+  <p>For the sample API, check that the form requires email and password, reads the nested user object on success and handles the shared error shape for 400 and 401.</p>
+
+  <h2>Reuse the workflow</h2>
+  <p>The repository includes an <a href={repo + '/tree/main/skills/openapi-contract-fetcher'}>agent skill</a> with search patterns and a guide to the compact syntax. Follow your agent’s instructions for loading skills.</p>
+  <p>The CLI prints the result locally. Review any private schema names, descriptions and examples before sharing output with a model provider.</p>
+</Article>

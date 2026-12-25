@@ -1,0 +1,34 @@
+---
+import Base from "./Base.astro";
+import { groups, href, base } from "../links";
+const { title, intro, section = "Docs" } = Astro.props;
+const links = groups[section] || groups.Docs;
+---
+
+<Base title={title} description={intro}>
+  <div class="wrap article">
+    <aside>
+      <details>
+        <summary>{section}</summary>
+        {links.map(([name, path]) => (
+          <a
+            aria-current={
+              Astro.url.pathname === href(path) ? "page" : undefined
+            }
+            href={href(path)}
+          >
+            {name}
+          </a>
+        ))}
+      </details>
+    </aside>
+    <article>
+      <h1>{title}</h1>
+      <p class="intro">{intro}</p>
+      <slot />
+    </article>
+    <div class="toc">
+      <strong>On this page</strong>
+    </div>
+  </div>
+</Base>
